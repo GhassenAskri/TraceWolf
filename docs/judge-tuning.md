@@ -1,6 +1,6 @@
 # Judge tuning
 
-Part of the [TraceWolf design](trace-wolf-design-paper.md). Runs beside the loop and serves [Mistake detection and clustering](mistake-detection-and-clustering.md) and [Regression tests and verification](regression-tests.md).
+Runs beside the loop and serves [Mistake detection and clustering](mistake-detection-and-clustering.md) and [Regression tests and verification](regression-tests.md).
 
 Judge tuning checks the LLMJ and makes it better. The same LLMJ writes the notes in **[Mistake detection and clustering](mistake-detection-and-clustering.md)** and decides the test results in **[Regression tests and verification](regression-tests.md#3-assertion)**, so both depend on it. It runs beside the loop and never blocks it: a note no human checked keeps the LLMJ's status.
 
