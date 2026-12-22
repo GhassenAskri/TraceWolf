@@ -29,13 +29,17 @@ Scenarios = [Scenario]   // one list per issue, one scenario per kind of situati
 }
 ```
 
-TraceWolf writes the scenarios from the issue's notes.
+TraceWolf writes the scenarios from the issue's notes. The scenario references the note (`note_id`), which carries the `trace_id` and `span_id` needed to rebuild the context: TraceWolf retrieves the trace through `trace_id`, then cuts the `messages` just before the faulty span (`span_id`). The erroneous span itself is not included — the scenario freezes the decision point so that the fixed agent can replay that decision and be judged on it.
+
+**One issue produces N scenarios.** An Issue contains several Notes, each from a different trace. The LLMJ groups them by *kind of situation* and keeps one representative per group; one Scenario is generated per representative. An Issue therefore produces **N Scenarios**, where N is the number of distinct situations (N ≤ number of Notes).
+
+Scenarios are stored in a **long-term store (LTM)** as JSON files (one file per scenario), versioned with the project. Unlike raw traces, scenarios are kept indefinitely: they are the regression assets.
 
 Only issues kept in **[Issue review](issue-review.md)** become scenarios: a scenario built from a wrong issue would push the developer to fix behavior that was correct. A new issue waits until the team has read its typical notes, and a dismissed issue never becomes scenarios. Once an issue is kept, notes that join it later can add scenarios without another review.
 
 ## 2. Execution
 
-The developer changes the agent (its prompt, its code or its model) and runs the scenarios, on their computer or in their CI, with one command. Each scenario is given to the fixed agent, which answers the scenario's last user message; that answer goes to the assertion.
+The developer changes the agent (its prompt, its code or its model) and runs the scenarios, on their computer or in their CI, with one command. The command reads the scenarios from the LTM (not from raw traces). Each scenario is given to the fixed agent, which answers the scenario's last user message; that answer goes to the assertion.
 
 ```mermaid
 flowchart LR
