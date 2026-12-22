@@ -1,6 +1,5 @@
 # Regression tests and verification
 
-Part of the [TraceWolf design](trace-wolf-design-paper.md). Previous: [Issue review](issue-review.md).
 
 **Regression tests and verification turn each kept issue into scenarios, execute them on the developer's new agent version without touching production, and show which mistakes are fixed.**
 
@@ -61,3 +60,5 @@ TestResult = "fixed" | "not_fixed" | "new_behavior"
 | **fixed** | The answer no longer makes the mistake |
 | **not_fixed** | The answer makes the same mistake again |
 | **new_behavior** | The answer no longer makes the mistake, but does something new that looks wrong, e.g. a different mistake, to be checked by the developer |
+
+Previous: [Issue review](issue-review.md)
