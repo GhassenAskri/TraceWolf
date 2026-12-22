@@ -1,6 +1,5 @@
 # Mistake detection and clustering
 
-Part of the [TraceWolf design](trace-wolf-design-paper.md). Previous: [Trace ingestion](trace-ingestion.md). Next: [Issue review](issue-review.md).
 
 Mistake detection and clustering is an automated version of the error analysis experts do by hand, in three phases. It reads the conversations collected by **[Trace ingestion](trace-ingestion.md)**, writes a note on every step saying whether it went wrong and why, groups the notes into **issues**, and tracks those issues over time. **[Issue review](issue-review.md)** then keeps or dismisses each new issue, and **[Regression tests and verification](regression-tests.md)** turns the kept ones into tests. The LLMJ it uses is checked and made better by **[Judge tuning](judge-tuning.md)**.
 
@@ -13,11 +12,13 @@ flowchart LR
 
 ## 1. Open coding
 
-In open coding, an **LLMJ** (LLM as a judge) takes notes on **each step** of the conversation: every LLM call and every tool call, not the full run at once. The user's messages are read as context but not judged.
+In open coding, an **LLMJ** (LLM as a judge) reads the the complete trace and then writes a note on **each span**
+Every LLM call and every tool call. The full trace is read so that each span is judged in context: the user's intent and the previous turns are needed to decide whether a span went wrong. 
+The user's messages are read as context but not judged.
 
 ```mermaid
 flowchart LR
-    IN["Conversation<br/>+ agent rules"] --> L["LLMJ<br/>one note per span"]
+    IN["Full conversation<br/>+ agent rules"] --> L["LLMJ<br/>reads full trace,<br/>writes one note per span"]
     L --> N["Notes"]
     N -- "mistake or uncertain_mistake" --> AX(["Axial coding (2)"])
     N -.-> JT(["Judge tuning"])
@@ -30,20 +31,31 @@ The LLMJ does annotation work: it reads each span and writes a note on it, one n
 Status = "mistake" | "not_mistake" | "uncertain_mistake"
 ```
 
-Each note contains an **id**, a **status** and **evidence**:
+| Status | Meaning |
+|---|---|
+| `mistake` | The LLMJ is confident the span is a mistake |
+| `not_mistake` | The LLMJ is confident the span is correct |
+| `uncertain_mistake` | The LLMJ cannot decide — typically when the user intent is ambiguous. These notes go to axial coding like `mistake` notes, because a human may confirm them later in Issue review. |
+
+Each note contains an **id**, the **trace** it came from, the **span** it judges, a **status** and **evidence**:
 
 ```jsonc
 {
   "id": string,
+  "trace_id": string,        // the trace (session) this span belongs to
   "span_id": string,
   "status": Status,
   "evidence": string | null  // null when not_mistake
 }
 ```
 
-The evidence is a plain English sentence.
+The evidence is a plain English sentence, e.g. `"Called delete_file when the user asked to move files to the archive."`
 
 **Final status.** A note's final status is the human's status if a human checked it in **[Judge tuning](judge-tuning.md)**, otherwise the LLMJ's. Every note whose final status is `mistake` or `uncertain_mistake` goes to axial coding ([2](#2-axial-coding)).
+
+**When it runs.** Open coding is asynchronous and post-hoc: it runs on a **scheduled batch** (e.g. every hour), reading the traces written since the last scan through a persistent **cursor** (`scan_state.last_scanned_at`). It is idempotent — Notes are deduplicated by `id` — so a failed batch is simply re-read on the next run.
+
+**Judge tuning.** Judge tuning provides corrected examples (human-verified notes) that the LLMJ reads before judging, to calibrate its decisions.
 
 ## 2. Axial coding
 
@@ -104,12 +116,14 @@ flowchart LR
     I(["Existing issues"]) --> M
     M -- "matched" --> K["Same issue"]
     K -- "notes changed" --> RN["LLM renaming"]
+    K -- "notes removed" --> NR["notes_removed event"]
+    M -- "split" --> SP["split event → new issue"]
     M -- "not matched" --> L["LLM naming"]
     L --> NW["New issue"]
     NW --> R(["Issue review"])
 ```
 
-**Counting.** An issue counts **conversations**, not notes, and only notes whose final status is `mistake` or `uncertain_mistake` ([1](#1-open-coding)). Three notes from the same conversation count once.
+**Counting.** An issue counts **conversations**, not notes, and only notes whose final status is `mistake` or `uncertain_mistake` ([1](#1-open-coding)). Three notes from the same conversation count once. Counting conversations rather than notes avoids an issue being inflated by multiple notes from the same session (e.g. a mistake that spans several turns).
 
 ### 3.1 Hungarian matching
 
@@ -128,3 +142,8 @@ An LLM reads up to 15 notes of an issue and writes its name and description.
   - **periodic** (e.g. every two weeks): even without a split or a merge, new notes join and old ones leave, so the name can drift away from what the notes now say.
 
 A name a user wrote is never rewritten.
+
+**From notes to scenarios.** The kept issues and their notes are what **[Regression tests and verification](regression-tests.md)** turns into scenarios: for each note, the trace is retrieved through `trace_id`, and the messages are cut just before the faulty span (`span_id`).
+
+
+Previous: [Trace ingestion](trace-ingestion.md). Next: [Issue review](issue-review.md).
