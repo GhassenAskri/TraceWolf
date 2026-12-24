@@ -73,8 +73,6 @@ Each note contains an **id**, the **trace** it came from, the **span** it is abo
 
 **When it runs.** Open coding is asynchronous and post-hoc: it runs on a **scheduled batch** (e.g. every hour), reading the traces written since the last scan through a persistent **cursor** (`scan_state.last_scanned_at`). It is idempotent — Notes are deduplicated by `id` — so a failed batch is simply re-read on the next run.
 
-**Judge tuning.** Judge tuning provides corrected examples (human-verified notes) that the LLMJ reads before writing, to make its notes more accurate.
-
 ## 2. Axial coding
 
 Axial coding groups similar notes into **clusters**: each cluster is one kind of mistake the agent makes. It receives every note from open coding ([1](#1-open-coding)), except those a human rejected in [Issue review](issue-review.md) or [Judge tuning](judge-tuning.md). Clusters have no name yet: refinement names them ([3](#3-refinement)).
