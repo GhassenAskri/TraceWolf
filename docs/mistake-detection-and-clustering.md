@@ -30,11 +30,19 @@ flowchart LR
 | Assistant response | Yes |
 | Tool call | Yes: the choice of tool and its arguments |
 | User message | No, read as context |
-| Tool result | No, read as context |
+| Tool result | No, but the agent's responses are compared with it |
 
-**When a note is written.** The LLMJ compares the span with the agent rules and the user's request, and asks: *what should the agent have done instead?* If it can name something concrete, it writes the note. If it can't, it writes nothing. Correct behavior never gets a note.
+**When a note is written.** The LLMJ compares the span with three things:
 
-**Example.**
+| Compared with | Question |
+|---|---|
+| Agent rules | Did the agent break a rule? |
+| User's request | Did the agent do what the user asked? |
+| Tool results | Does what the agent said match what its tools returned? |
+
+Then it asks: *what should the agent have done instead?* If it can name something concrete, it writes the note. If it can't, it writes nothing. Correct behavior never gets a note.
+
+**Example: a broken rule.**
 
 ```
 Agent rule:   Always propose ways to solve the user's problem.
@@ -46,6 +54,19 @@ Agent rule:   Always propose ways to solve the user's problem.
 The user message gets no note. The assistant response gets this one:
 
 > Answered directly that there is no Transavia flight at 10 am. It should have searched other flights and proposed them.
+
+**Example: a response that doesn't match the tool result.**
+
+```
+[user]         Is there a Transavia flight at 10 am?
+[tool call]    search_flights(airline: "Transavia", time: "10:00")
+[tool result]  1 flight found: 10:05, €89
+[assistant]    Sorry, there are no flights around 10 am.
+```
+
+The tool result gets no note, even when its data is wrong: that is a problem with the tool, not with the agent. The assistant response gets this one:
+
+> Said there are no flights around 10 am, but the search returned one at 10:05 for €89. It should have proposed that flight.
 
 Each note contains an **id**, the **trace** it came from, the **span** it is about and its **text**:
 
