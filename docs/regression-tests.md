@@ -42,10 +42,16 @@ The developer changes the agent (its prompt, its code or its model) and runs the
 
 ```mermaid
 flowchart LR
-    SC(["Scenarios (1)"]) --> RUN["Fixed agent<br/>runs on each scenario"]
+    SC(["Scenarios (1)"]) --> BL["Old agent<br/>runs on each scenario"]
+    BL -- "makes the mistake again" --> RUN["Fixed agent<br/>runs on each scenario"]
+    BL -- "never makes it" --> DR(["Scenario not used"])
     RUN --> OUT["Answer<br/>tool calls + reply"]
     OUT --> AS(["Assertion (3)"])
 ```
+
+**The old agent runs first.** Before the fix is tested, the old agent runs on each scenario. It must make the original mistake again in at least one run. If it never does, the scenario is not used, because it can't show that the fix changed anything.
+
+**Each scenario runs several times.** An LLM can answer differently each time, so one good answer can be luck. The number of runs is a setting: 5 by default, and more for serious mistakes, such as a wrong refund or booking. The old agent and the fixed agent run the same number of times.
 
 ## 3. Assertion
 
@@ -55,10 +61,12 @@ The LLMJ (the LLM judge of **[Error analysis](error-analysis.md#1-open-coding)**
 TestResult = "fixed" | "not_fixed" | "new_behavior"
 ```
 
+The LLMJ checks each run, then gives one result for the whole scenario:
+
 | Result | Definition |
 |---|---|
-| **fixed** | The answer no longer makes the mistake |
-| **not_fixed** | The answer makes the same mistake again |
-| **new_behavior** | The answer no longer makes the mistake, but does something new that looks wrong, e.g. a different mistake, to be checked by the developer |
+| **fixed** | No run makes the mistake, and no run does something new that looks wrong |
+| **not_fixed** | At least one run makes the same mistake again |
+| **new_behavior** | No run makes the same mistake, but at least one does something new that looks wrong, e.g. a different mistake, to be checked by the developer |
 
 Previous: [Issue review](issue-review.md)
