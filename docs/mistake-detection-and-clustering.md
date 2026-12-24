@@ -23,15 +23,6 @@ flowchart LR
     JT -. "examples, read before writing" .-> L
 ```
 
-**What is checked.** Only what the agent did: its responses and its tool calls. The full trace is read so that each span is checked in context.
-
-| Span | Checked? |
-|---|---|
-| Assistant response | Yes |
-| Tool call | Yes: the choice of tool and its arguments |
-| User message | No, read as context |
-| Tool result | No, but the agent's responses are compared with it |
-
 **When a note is written.** The LLMJ compares the span with three things:
 
 | Compared with | Question |
