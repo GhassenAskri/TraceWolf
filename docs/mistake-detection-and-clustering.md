@@ -53,24 +53,26 @@ Notes are grouped by **what the agent should have done**, not by the subject of 
 
 ```mermaid
 flowchart LR
-    N["Notes"] --> E["LLM writes the<br/>expected behavior"]
-    E --> V["Expected behavior<br/>turned into a vector"]
-    V --> G["Close vectors<br/>grouped (HDBSCAN)"]
-    G --> C(["Clusters"])
-    G --> EM(["Unclustered notes"])
+    N["Notes"] --> SU["Note summarization<br/>(LLM)"]
+    SU --> EB["Sentence embedding<br/>(vectors)"]
+    EB --> CL["Density-based clustering<br/>(HDBSCAN)"]
+    CL --> C(["Clusters"])
+    CL --> EM(["Unclustered notes"])
 ```
 
-**Expected behavior.** An LLM rewrites each note as one short, general sentence that keeps what the agent should have done and drops the details of the conversation (names, dates, products):
+**Note summarization.** An LLM summarizes the text of each note in one short, general sentence. The summary keeps what the agent should have done and drops the details of the conversation (names, dates, products):
 
-| Note | Expected behavior |
+| Note text | Note summary |
 |---|---|
 | Answered directly that there is no Transavia flight at 10 am. It should have searched other flights and proposed them. | Propose alternatives when the request can't be met |
 | Said the hotel is full. It should have proposed another hotel nearby. | Propose alternatives when the request can't be met |
 | Searched flights for 12 May when the user asked for 21 May. It should have used the user's date. | Use the values the user gave |
 
-The first two notes end up in the same cluster, although one is about flights and the other about hotels.
+The first two notes end up in the same cluster, although one is about flights and the other about hotels. The summary is only used for clustering: the note itself is not changed.
 
-**Algorithm.** Each expected behavior is turned into a vector, and **HDBSCAN** groups close vectors, with at least 5 notes per cluster. It finds the number of clusters on its own, and leaves isolated notes out as unclustered instead of forcing them in.
+**Sentence embedding.** An embedding model turns each note summary into a vector. Summaries with a similar meaning get close vectors.
+
+**Density-based clustering.** **HDBSCAN** groups close vectors into clusters, with at least 5 notes per cluster. It finds the number of clusters on its own, and leaves isolated notes out as unclustered instead of forcing them in.
 
 **Periodic run.** Clustering runs again periodically (e.g. weekly, or once a new agent version has enough notes). Refinement then matches the new clusters to the existing issues ([3.1](#31-hungarian-matching)).
 
