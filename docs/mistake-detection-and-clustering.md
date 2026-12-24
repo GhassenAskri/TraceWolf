@@ -19,18 +19,7 @@ flowchart LR
     IN["Full conversation<br/>+ agent rules"] --> L["LLMJ<br/>reads full trace,<br/>notes what is not correct"]
     L --> N["Notes"]
     N --> AX(["Axial coding (2)"])
-    N -.-> JT(["Judge tuning"])
-    JT -. "examples, read before writing" .-> L
 ```
-
-**What is checked.** Only what the agent did: its responses and its tool calls. The full trace is read so that each span is checked in context.
-
-| Span | Checked? |
-|---|---|
-| Assistant response | Yes |
-| Tool call | Yes: the choice of tool and its arguments |
-| User message | No, read as context |
-| Tool result | No, but the agent's responses are compared with it |
 
 **When a note is written.** The LLMJ compares the span with three things:
 
@@ -40,35 +29,9 @@ flowchart LR
 | User's request | Did the agent do what the user asked? |
 | Tool results | Does what the agent said match what its tools returned? |
 
-Then it asks: *what should the agent have done instead?* If it can name something concrete, it writes the note. If it can't, it writes nothing. Correct behavior never gets a note.
+Then it asks: *what should the agent have done instead?* If it can name something concrete, it writes the note. If it can't, it writes nothing. Correct behavior never gets a note. If a tool returns wrong data and the agent repeats it, there is no note either: the problem is in the tool, not in the agent.
 
-**Example: a broken rule.**
-
-```
-Agent rule:   Always propose ways to solve the user's problem.
-
-[user]        I want to book a flight at 10 am with Transavia.
-[assistant]   No, we don't have flights at 10 am with Transavia.
-```
-
-The user message gets no note. The assistant response gets this one:
-
-> Answered directly that there is no Transavia flight at 10 am. It should have searched other flights and proposed them.
-
-**Example: a response that doesn't match the tool result.**
-
-```
-[user]         Is there a Transavia flight at 10 am?
-[tool call]    search_flights(airline: "Transavia", time: "10:00")
-[tool result]  1 flight found: 10:05, €89
-[assistant]    Sorry, there are no flights around 10 am.
-```
-
-The tool result gets no note, even when its data is wrong: that is a problem with the tool, not with the agent. The assistant response gets this one:
-
-> Said there are no flights around 10 am, but the search returned one at 10:05 for €89. It should have proposed that flight.
-
-Each note contains an **id**, the **trace** it came from, the **span** it is about and its **text**:
+**What a note contains.** An **id**, the **trace** it came from, the **span** it is about and its **text**:
 
 ```jsonc
 // Note
@@ -81,8 +44,6 @@ Each note contains an **id**, the **trace** it came from, the **span** it is abo
 ```
 
 **When it runs.** Open coding is asynchronous and post-hoc: it runs on a **scheduled batch** (e.g. every hour), reading the traces written since the last scan through a persistent **cursor** (`scan_state.last_scanned_at`). It is idempotent — Notes are deduplicated by `id` — so a failed batch is simply re-read on the next run.
-
-**Judge tuning.** Judge tuning provides corrected examples (human-verified notes) that the LLMJ reads before writing, to make its notes more accurate.
 
 ## 2. Axial coding
 
