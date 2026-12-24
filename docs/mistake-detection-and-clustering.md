@@ -65,17 +65,30 @@ Each note contains an **id**, the **trace** it came from, the **span** it is abo
 
 ## 2. Axial coding
 
-Axial coding groups similar notes into **clusters**: each cluster is one kind of mistake the agent makes. It receives the notes whose final status is `mistake` or `uncertain_mistake` ([1](#1-open-coding)) and compares their evidence only, so notes that describe the same mistake end up together, whatever the conversation. Clusters have no name yet: refinement names them ([3](#3-refinement)).
+Axial coding groups similar notes into **clusters**: each cluster is one kind of mistake the agent makes. It receives every note from open coding ([1](#1-open-coding)), except those a human rejected in [Issue review](issue-review.md) or [Judge tuning](judge-tuning.md). Clusters have no name yet: refinement names them ([3](#3-refinement)).
+
+Notes are grouped by **what the agent should have done**, not by the subject of the conversation. Two notes about different subjects can then describe the same mistake.
 
 ```mermaid
 flowchart LR
-    N["Notes<br/>mistake or uncertain_mistake"] --> V["Evidence<br/>turned into a vector"]
+    N["Notes"] --> E["LLM writes the<br/>expected behavior"]
+    E --> V["Expected behavior<br/>turned into a vector"]
     V --> G["Close vectors<br/>grouped (HDBSCAN)"]
     G --> C(["Clusters"])
     G --> EM(["Unclustered notes"])
 ```
 
-**Algorithm.** Each note's evidence is turned into a vector, and **HDBSCAN** groups close vectors, with at least 5 notes per cluster. It finds the number of clusters on its own, and leaves isolated notes out as unclustered instead of forcing them in.
+**Expected behavior.** An LLM rewrites each note as one short, general sentence that keeps what the agent should have done and drops the details of the conversation (names, dates, products):
+
+| Note | Expected behavior |
+|---|---|
+| Answered directly that there is no Transavia flight at 10 am. It should have searched other flights and proposed them. | Propose alternatives when the request can't be met |
+| Said the hotel is full. It should have proposed another hotel nearby. | Propose alternatives when the request can't be met |
+| Searched flights for 12 May when the user asked for 21 May. It should have used the user's date. | Use the values the user gave |
+
+The first two notes end up in the same cluster, although one is about flights and the other about hotels.
+
+**Algorithm.** Each expected behavior is turned into a vector, and **HDBSCAN** groups close vectors, with at least 5 notes per cluster. It finds the number of clusters on its own, and leaves isolated notes out as unclustered instead of forcing them in.
 
 **Periodic run.** Clustering runs again periodically (e.g. weekly, or once a new agent version has enough notes). Refinement then matches the new clusters to the existing issues ([3.1](#31-hungarian-matching)).
 
@@ -129,7 +142,7 @@ flowchart LR
     NW --> R(["Issue review"])
 ```
 
-**Counting.** An issue counts **conversations**, not notes, and only notes whose final status is `mistake` or `uncertain_mistake` ([1](#1-open-coding)). Three notes from the same conversation count once. Counting conversations rather than notes avoids an issue being inflated by multiple notes from the same session (e.g. a mistake that spans several turns).
+**Counting.** An issue counts **conversations**, not notes. Notes a human rejected don't count. Three notes from the same conversation count once. Counting conversations rather than notes avoids an issue being inflated by multiple notes from the same session (e.g. a mistake that spans several turns).
 
 ### 3.1 Hungarian matching
 
