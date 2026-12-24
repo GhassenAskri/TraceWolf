@@ -29,7 +29,7 @@ flowchart LR
 | Doc | What it covers |
 |---|---|
 | [Trace ingestion](trace-ingestion.md) | The SDK records every conversation, with each LLM call and tool call |
-| [Mistake detection and clustering](mistake-detection-and-clustering.md) | An LLM judge writes a note on every step; similar notes are grouped into issues |
+| [Mistake detection and clustering](mistake-detection-and-clustering.md) | An LLM judge writes a note on each step where the agent went wrong; similar notes are grouped into issues |
 | [Issue review](issue-review.md) | The team keeps or dismisses each new issue; only kept issues become tests |
 | [Regression tests and verification](regression-tests.md) | Kept issues become scenarios; the fixed agent runs on them and each comes back `fixed`, `not_fixed` or `new_behavior` |
 | [Judge tuning](judge-tuning.md) | Humans check samples of the judge's notes; their corrections and scores make it better |

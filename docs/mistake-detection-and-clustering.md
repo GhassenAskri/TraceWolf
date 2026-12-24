@@ -1,7 +1,7 @@
 # Mistake detection and clustering
 
 
-Mistake detection and clustering is an automated version of the error analysis experts do by hand, in three phases. It reads the conversations collected by **[Trace ingestion](trace-ingestion.md)**, writes a note on every step saying whether it went wrong and why, groups the notes into **issues**, and tracks those issues over time. **[Issue review](issue-review.md)** then keeps or dismisses each new issue, and **[Regression tests and verification](regression-tests.md)** turns the kept ones into tests. The LLMJ it uses is checked and made better by **[Judge tuning](judge-tuning.md)**.
+Mistake detection and clustering is an automated version of the error analysis experts do by hand, in three phases. It reads the conversations collected by **[Trace ingestion](trace-ingestion.md)**, writes a note on each step where the agent went wrong, groups the notes into **issues**, and tracks those issues over time. **[Issue review](issue-review.md)** then keeps or dismisses each new issue, and **[Regression tests and verification](regression-tests.md)** turns the kept ones into tests. The LLMJ it uses is checked and made better by **[Judge tuning](judge-tuning.md)**.
 
 A mistake is judged only from what the agent did, never from whether the user bought.
 
@@ -12,46 +12,52 @@ flowchart LR
 
 ## 1. Open coding
 
-In open coding, an **LLMJ** (LLM as a judge) reads the the complete trace and then writes a note on **each span**
-Every LLM call and every tool call. The full trace is read so that each span is judged in context: the user's intent and the previous turns are needed to decide whether a span went wrong. 
-The user's messages are read as context but not judged.
+In open coding, an **LLMJ** (LLM as a judge) reads the complete trace and writes a **note** on each span where the agent did something wrong. A note is a plain sentence saying what went wrong. It has no status or category: grouping comes later, in axial coding ([2](#2-axial-coding)).
 
 ```mermaid
 flowchart LR
-    IN["Full conversation<br/>+ agent rules"] --> L["LLMJ<br/>reads full trace,<br/>writes one note per span"]
+    IN["Full conversation<br/>+ agent rules"] --> L["LLMJ<br/>reads full trace,<br/>notes what went wrong"]
     L --> N["Notes"]
-    N -- "mistake or uncertain_mistake" --> AX(["Axial coding (2)"])
+    N --> AX(["Axial coding (2)"])
     N -.-> JT(["Judge tuning"])
     JT -. "examples, read before judging" .-> L
 ```
 
-The LLMJ does annotation work: it reads each span and writes a note on it, one note per span. The status is one of three values:
+**What is judged.** Only what the agent did: its replies and its tool calls. The full trace is read so that each span is judged in context.
 
-```
-Status = "mistake" | "not_mistake" | "uncertain_mistake"
-```
-
-| Status | Meaning |
+| Span | Judged? |
 |---|---|
-| `mistake` | The LLMJ is confident the span is a mistake |
-| `not_mistake` | The LLMJ is confident the span is correct |
-| `uncertain_mistake` | The LLMJ cannot decide — typically when the user intent is ambiguous. These notes go to axial coding like `mistake` notes, because a human may confirm them later in Issue review. |
+| Assistant reply | Yes |
+| Tool call | Yes: the choice of tool and its arguments |
+| User message | No, read as context |
+| Tool result | No, read as context |
 
-Each note contains an **id**, the **trace** it came from, the **span** it judges, a **status** and **evidence**:
+**When a note is written.** Only when there is something to say. A span with no note means the LLMJ found nothing wrong. When the LLMJ is unsure, it still writes the note and says what it is unsure about; a human settles it in [Issue review](issue-review.md) or [Judge tuning](judge-tuning.md).
+
+**Example.**
+
+```
+Agent rule:   Always propose ways to solve the user's problem.
+
+[user]        I want to book a flight at 10 am with Transavia.
+[assistant]   No, we don't have flights at 10 am with Transavia.
+```
+
+The user message gets no note. The assistant reply gets this one:
+
+> Said there is no Transavia flight at 10 am, but did not propose a solution, such as searching other airlines.
+
+Each note contains an **id**, the **trace** it came from, the **span** it judges and its **text**:
 
 ```jsonc
+// Note
 {
   "id": string,
-  "trace_id": string,        // the trace (session) this span belongs to
-  "span_id": string,
-  "status": Status,
-  "evidence": string | null  // null when not_mistake
+  "trace_id": string,   // the trace (session) this span belongs to
+  "span_id": string,    // an assistant reply or a tool call
+  "text": string        // what the agent did wrong, in plain English
 }
 ```
-
-The evidence is a plain English sentence, e.g. `"Called delete_file when the user asked to move files to the archive."`
-
-**Final status.** A note's final status is the human's status if a human checked it in **[Judge tuning](judge-tuning.md)**, otherwise the LLMJ's. Every note whose final status is `mistake` or `uncertain_mistake` goes to axial coding ([2](#2-axial-coding)).
 
 **When it runs.** Open coding is asynchronous and post-hoc: it runs on a **scheduled batch** (e.g. every hour), reading the traces written since the last scan through a persistent **cursor** (`scan_state.last_scanned_at`). It is idempotent — Notes are deduplicated by `id` — so a failed batch is simply re-read on the next run.
 
