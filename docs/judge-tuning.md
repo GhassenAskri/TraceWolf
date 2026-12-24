@@ -66,7 +66,7 @@ flowchart LR
 
 ## 3. Examples
 
-Human corrections the LLMJ reads before writing new notes. An example is created when a human rejects a note, corrects its text, or adds a missing one. Notes rejected in [Issue review](issue-review.md) become examples too:
+Human corrections the LLMJ reads before writing new notes. An example is created when a human rejects a note, corrects its text, or adds a missing one. Notes modified or rejected in [Issue review](issue-review.md) become examples too:
 
 ```
 ExampleType = "rejected" | "corrected" | "added"
