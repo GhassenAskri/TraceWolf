@@ -27,7 +27,7 @@ flowchart LR
     K --> SC(["Scenarios"])
 ```
 
-**Modifying a note.** The team rewrites the note's text: what the agent did, or what it should have done. For example, "It should have apologized" becomes "It should have searched other flights and proposed them". The note keeps its `id` and stays in its issue for now; the next clustering run groups it by its new text, so it can move to another issue. The old and new texts become a `corrected` example for the LLMJ ([Judge tuning](judge-tuning.md#3-examples)).
+**Modifying a note.** The team rewrites the note's text: what the agent did, or what it should have done. For example, "It should have apologized" becomes "It should have searched other flights and proposed them". The note keeps its `id` and stays in its issue for now; the next clustering run groups it by its new text, so it can move to another issue.
 
 **Renaming.** If the notes are right but the LLM's name is unclear, the team renames the issue. This sets `named_by_user` to true, so LLM renaming ([Mistake detection and clustering](mistake-detection-and-clustering.md#32-llm-naming-and-renaming)) never rewrites it, and adds a `renamed` event to its history. The team can also rename any issue at any time.
 
