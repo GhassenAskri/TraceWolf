@@ -25,7 +25,6 @@ flowchart LR
 - **Error analysis:** an LLM judge writes a note on each agent response or tool call that is not correct, and similar notes are grouped into issues.
 - **Issue review:** the team keeps or dismisses each new issue; only kept issues become tests.
 - **Regression tests and verification:** each kept issue becomes scenarios that stop just before the mistake. The fixed agent runs on them with one command, and each comes back `fixed`, `not_fixed` or `new_behavior`.
-- **Judge tuning** (beside the loop): humans check samples of the judge's notes, and their corrections make it better.
 
 ## Documents
 
@@ -34,5 +33,3 @@ flowchart LR
 - [Error analysis](docs/error-analysis.md)
 - [Issue review](docs/issue-review.md)
 - [Regression tests and verification](docs/regression-tests.md)
-- [Judge tuning](docs/judge-tuning.md)
-

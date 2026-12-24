@@ -1,7 +1,7 @@
 # Error analysis
 
 
-Error analysis automates, in three phases, the work experts do by hand to find and group mistakes. It reads the conversations collected by **[Trace ingestion](trace-ingestion.md)**, writes a note on each agent response or tool call that is not correct, groups the notes into **issues**, and tracks those issues over time. **[Issue review](issue-review.md)** then keeps or dismisses each new issue, and **[Regression tests and verification](regression-tests.md)** turns the kept ones into tests. The LLMJ it uses is checked and made better by **[Judge tuning](judge-tuning.md)**.
+Error analysis automates, in three phases, the work experts do by hand to find and group mistakes. It reads the conversations collected by **[Trace ingestion](trace-ingestion.md)**, writes a note on each agent response or tool call that is not correct, groups the notes into **issues**, and tracks those issues over time. **[Issue review](issue-review.md)** then keeps or dismisses each new issue, and **[Regression tests and verification](regression-tests.md)** turns the kept ones into tests.
 
 A mistake is judged only from what the agent did, never from whether the user bought.
 
@@ -47,7 +47,7 @@ Then it asks: *what should the agent have done instead?* If it can name somethin
 
 ## 2. Axial coding
 
-Axial coding groups similar notes into **clusters**: each cluster is one kind of mistake the agent makes. It receives every note from open coding ([1](#1-open-coding)), except those a human rejected in [Issue review](issue-review.md) or [Judge tuning](judge-tuning.md). Clusters have no name yet: refinement names them ([3](#3-refinement)).
+Axial coding groups similar notes into **clusters**: each cluster is one kind of mistake the agent makes. It receives every note from open coding ([1](#1-open-coding)), except those a human rejected in [Issue review](issue-review.md). Clusters have no name yet: refinement names them ([3](#3-refinement)).
 
 Notes are grouped by **what the agent should have done**, not by the subject of the conversation. Two notes about different subjects can then describe the same mistake.
 
