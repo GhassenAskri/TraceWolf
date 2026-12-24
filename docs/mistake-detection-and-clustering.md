@@ -1,7 +1,7 @@
 # Mistake detection and clustering
 
 
-Mistake detection and clustering is an automated version of the error analysis experts do by hand, in three phases. It reads the conversations collected by **[Trace ingestion](trace-ingestion.md)**, writes a note describing each agent response and tool call, groups the notes into **issues**, and tracks those issues over time. **[Issue review](issue-review.md)** then keeps or dismisses each new issue, and **[Regression tests and verification](regression-tests.md)** turns the kept ones into tests. The LLMJ it uses is checked and made better by **[Judge tuning](judge-tuning.md)**.
+Mistake detection and clustering is an automated version of the error analysis experts do by hand, in three phases. It reads the conversations collected by **[Trace ingestion](trace-ingestion.md)**, writes a note on each agent response or tool call that is not correct, groups the notes into **issues**, and tracks those issues over time. **[Issue review](issue-review.md)** then keeps or dismisses each new issue, and **[Regression tests and verification](regression-tests.md)** turns the kept ones into tests. The LLMJ it uses is checked and made better by **[Judge tuning](judge-tuning.md)**.
 
 A mistake is judged only from what the agent did, never from whether the user bought.
 
@@ -12,27 +12,27 @@ flowchart LR
 
 ## 1. Open coding
 
-In open coding, an **LLMJ** (LLM as a judge) reads the complete trace and writes one **note** on each agent response and each tool call. The note describes what the agent did, given the user's request and the agent rules. It doesn't say whether that was a mistake: this is hard to decide from a single span, so a human decides later, on groups of similar notes ([Issue review](issue-review.md)).
+In open coding, an **LLMJ** (LLM as a judge) reads the complete trace and writes a **note** on each agent response or tool call that is not correct. The note says what the agent did and what it should have done instead. There is no status to choose: a span either gets a note or it doesn't.
 
 ```mermaid
 flowchart LR
-    IN["Full conversation<br/>+ agent rules"] --> L["LLMJ<br/>reads full trace,<br/>notes what the agent did"]
+    IN["Full conversation<br/>+ agent rules"] --> L["LLMJ<br/>reads full trace,<br/>notes what is not correct"]
     L --> N["Notes"]
     N --> AX(["Axial coding (2)"])
     N -.-> JT(["Judge tuning"])
     JT -. "examples, read before writing" .-> L
 ```
 
-**What gets a note.** Only what the agent did: its responses and its tool calls. The full trace is read so that each note is written in context.
+**What is checked.** Only what the agent did: its responses and its tool calls. The full trace is read so that each span is checked in context.
 
-| Span | Note? |
+| Span | Checked? |
 |---|---|
 | Assistant response | Yes |
 | Tool call | Yes: the choice of tool and its arguments |
 | User message | No, read as context |
 | Tool result | No, read as context |
 
-**What a note says.** What the agent did and, when the user's request or the agent rules call for something it left out, what it did not do. It states facts from the trace, without words such as "mistake", "wrong" or "correct".
+**When a note is written.** The LLMJ compares the span with the agent rules and the user's request, and asks: *what should the agent have done instead?* If it can name something concrete, it writes the note. If it can't, it writes nothing. Correct behavior never gets a note.
 
 **Example.**
 
@@ -45,9 +45,9 @@ Agent rule:   Always propose ways to solve the user's problem.
 
 The user message gets no note. The assistant response gets this one:
 
-> Said there is no Transavia flight at 10 am. Did not search other airlines or propose another solution.
+> Answered directly that there is no Transavia flight at 10 am. It should have searched other flights and proposed them.
 
-Each note contains an **id**, the **trace** it came from, the **span** it describes and its **text**:
+Each note contains an **id**, the **trace** it came from, the **span** it is about and its **text**:
 
 ```jsonc
 // Note
@@ -55,7 +55,7 @@ Each note contains an **id**, the **trace** it came from, the **span** it descri
   "id": string,
   "trace_id": string,   // the trace (session) this span belongs to
   "span_id": string,    // an assistant response or a tool call
-  "text": string        // what the agent did, in plain English
+  "text": string        // what the agent did and what it should have done
 }
 ```
 
