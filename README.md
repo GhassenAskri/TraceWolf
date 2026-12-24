@@ -22,7 +22,7 @@ flowchart LR
 ```
 
 - **Trace ingestion:** the SDK captures every LLM call and tool call of each conversation.
-- **Mistake detection and clustering:** an LLM judge writes a note on each step where the agent went wrong, and similar notes are grouped into issues.
+- **Mistake detection and clustering:** an LLM judge writes a note describing each agent response and tool call, and similar notes are grouped into issues.
 - **Issue review:** the team keeps or dismisses each new issue; only kept issues become tests.
 - **Regression tests and verification:** each kept issue becomes scenarios that stop just before the mistake. The fixed agent runs on them with one command, and each comes back `fixed`, `not_fixed` or `new_behavior`.
 - **Judge tuning** (beside the loop): humans check samples of the judge's notes, and their corrections make it better.
