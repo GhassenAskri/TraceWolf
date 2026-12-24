@@ -49,7 +49,7 @@ flowchart LR
 
 ## 3. Assertion
 
-The LLMJ (the LLM judge of **[Mistake detection and clustering](mistake-detection-and-clustering.md#1-open-coding)**) compares the fix with the original mistake: *did the new agent make the same mistake?*
+The LLMJ (the LLM judge of **[Error analysis](error-analysis.md#1-open-coding)**) compares the fix with the original mistake: *did the new agent make the same mistake?*
 
 ```
 TestResult = "fixed" | "not_fixed" | "new_behavior"

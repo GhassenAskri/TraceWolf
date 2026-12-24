@@ -1,17 +1,17 @@
 # Judge tuning
 
-Runs beside the loop and serves [Mistake detection and clustering](mistake-detection-and-clustering.md) and [Regression tests and verification](regression-tests.md).
+Runs beside the loop and serves [Error analysis](error-analysis.md) and [Regression tests and verification](regression-tests.md).
 
-Judge tuning checks the LLMJ and makes it better. The same LLMJ writes the notes in **[Mistake detection and clustering](mistake-detection-and-clustering.md)** and decides the test results in **[Regression tests and verification](regression-tests.md#3-assertion)**, so both depend on it. It runs beside the loop and never blocks it: a note no human checked keeps the LLMJ's status.
+Judge tuning checks the LLMJ and makes it better. The same LLMJ writes the notes in **[Error analysis](error-analysis.md)** and decides the test results in **[Regression tests and verification](regression-tests.md#3-assertion)**, so both depend on it. It runs beside the loop and never blocks it: a note no human checked keeps the LLMJ's status.
 
 ```mermaid
 flowchart LR
-    N(["Notes<br/>(Mistake detection<br/>and clustering)"]) --> S["Sampling (1)"]
+    N(["Notes<br/>(Error analysis)"]) --> S["Sampling (1)"]
     S --> H["Judge review (2)"]
-    H -- "status changes" --> AX(["Axial coding<br/>(Mistake detection<br/>and clustering)"])
+    H -- "status changes" --> AX(["Axial coding<br/>(Error analysis)"])
     H -- "corrections" --> EX(["Examples (3)"])
     H --> SC(["Scores (4)"])
-    EX -. "read before judging" .-> L(["LLMJ<br/>(Mistake detection<br/>and clustering)"])
+    EX -. "read before judging" .-> L(["LLMJ<br/>(Error analysis)"])
 ```
 
 ## 1. Sampling
@@ -28,7 +28,7 @@ Each sample has its own purpose: the Uncertain sample settles the notes the LLMJ
 
 ## 2. Judge review
 
-For each note in a sample, a human answers whether it is a real mistake. The answer is then sent to up to three destinations: axial coding, where a changed status moves the note out of its cluster or into one ([final status](mistake-detection-and-clustering.md#1-open-coding)), examples ([3](#3-examples)) and scores ([4](#4-scores)). Sections [2.1](#21-uncertain-sample-review) to [2.3](#23-recall-sample-review) show this routing for each sample. Whole issues are reviewed in **[Issue review](issue-review.md)**.
+For each note in a sample, a human answers whether it is a real mistake. The answer is then sent to up to three destinations: axial coding, where a changed status moves the note out of its cluster or into one ([final status](error-analysis.md#1-open-coding)), examples ([3](#3-examples)) and scores ([4](#4-scores)). Sections [2.1](#21-uncertain-sample-review) to [2.3](#23-recall-sample-review) show this routing for each sample. Whole issues are reviewed in **[Issue review](issue-review.md)**.
 
 ### 2.1 Uncertain sample review
 
