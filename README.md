@@ -14,7 +14,7 @@ Teams that run a tool-using agent in production (an agent that searches products
 
 ```mermaid
 flowchart LR
-    R["Trace ingestion"] --> F["Mistake detection<br/>and clustering"]
+    R["Trace ingestion"] --> F["Error analysis"]
     F --> H["Issue review"]
     H --> X["Fix<br/>(developer)"]
     X --> T["Regression tests<br/>and verification"]
@@ -22,7 +22,7 @@ flowchart LR
 ```
 
 - **Trace ingestion:** the SDK captures every LLM call and tool call of each conversation.
-- **Mistake detection and clustering:** an LLM judge writes a note on each agent response or tool call that is not correct, and similar notes are grouped into issues.
+- **Error analysis:** an LLM judge writes a note on each agent response or tool call that is not correct, and similar notes are grouped into issues.
 - **Issue review:** the team keeps or dismisses each new issue; only kept issues become tests.
 - **Regression tests and verification:** each kept issue becomes scenarios that stop just before the mistake. The fixed agent runs on them with one command, and each comes back `fixed`, `not_fixed` or `new_behavior`.
 - **Judge tuning** (beside the loop): humans check samples of the judge's notes, and their corrections make it better.
@@ -31,7 +31,7 @@ flowchart LR
 
 - [TraceWolf Design Paper](docs/trace-wolf-design-paper.md): the goal and the loop, with links to each step.
 - [Trace ingestion](docs/trace-ingestion.md)
-- [Mistake detection and clustering](docs/mistake-detection-and-clustering.md)
+- [Error analysis](docs/error-analysis.md)
 - [Issue review](docs/issue-review.md)
 - [Regression tests and verification](docs/regression-tests.md)
 - [Judge tuning](docs/judge-tuning.md)

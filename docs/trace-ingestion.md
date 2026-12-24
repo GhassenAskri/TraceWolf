@@ -30,7 +30,7 @@ Trace {
 ```
 
 Ingestion never stops while the agent is running. It is decoupled from
-analysis: if the mistake detection and clustering worker is slow or down, traces keep accumulating in
+analysis: if the error analysis worker is slow or down, traces keep accumulating in
 the STM and are picked up by the next execution of the worker.
 
-Next: [Mistake Detection and clustering](https://github.com/GhassenAskri/TraceWolf/blob/main/docs/mistake-detection-and-clustering.md)
+Next: [Error analysis](https://github.com/GhassenAskri/TraceWolf/blob/main/docs/error-analysis.md)

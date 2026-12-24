@@ -1,7 +1,7 @@
-# Mistake detection and clustering
+# Error analysis
 
 
-Mistake detection and clustering is an automated version of the error analysis experts do by hand, in three phases. It reads the conversations collected by **[Trace ingestion](trace-ingestion.md)**, writes a note on each agent response or tool call that is not correct, groups the notes into **issues**, and tracks those issues over time. **[Issue review](issue-review.md)** then keeps or dismisses each new issue, and **[Regression tests and verification](regression-tests.md)** turns the kept ones into tests. The LLMJ it uses is checked and made better by **[Judge tuning](judge-tuning.md)**.
+Error analysis automates, in three phases, the work experts do by hand to find and group mistakes. It reads the conversations collected by **[Trace ingestion](trace-ingestion.md)**, writes a note on each agent response or tool call that is not correct, groups the notes into **issues**, and tracks those issues over time. **[Issue review](issue-review.md)** then keeps or dismisses each new issue, and **[Regression tests and verification](regression-tests.md)** turns the kept ones into tests. The LLMJ it uses is checked and made better by **[Judge tuning](judge-tuning.md)**.
 
 A mistake is judged only from what the agent did, never from whether the user bought.
 
