@@ -1,0 +1,67 @@
+# Agent Error Analysis Loop Proof
+
+A small experiment that checks whether the method in the [design paper](../../docs/trace-wolf-design-paper.md) works. The plan is in [epic #13](https://github.com/GhassenAskri/TraceWolf/issues/13).
+
+**To read the experiment, open [agent_error_analysis_loop_proof.ipynb](agent_error_analysis_loop_proof.ipynb).** GitHub shows it with its results. The Python files in `error_analysis/` do the work, and the notebook calls them.
+
+## Run the notebook
+
+You need Python 3.12 or 3.13. No API key is needed: the notebook downloads the saved conversations the first time (about 37 MB).
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+jupyter notebook agent_error_analysis_loop_proof.ipynb
+```
+
+## The test agent
+
+We use the airline agent of [tau2-bench](https://github.com/sierra-research/tau2-bench) (MIT license). It has rules, tools and a fake database, and another LLM plays the customer. Nothing real is booked.
+
+| | Used here |
+|---|---|
+| tau2-bench version | commit `9daa383b5fe51615248e320759c86a9e100ba5fa` (18 Dec 2026) |
+| LLM of the agent | `gpt-4.1-2025-04-14` |
+| LLM of the customer | `gpt-4.1-2025-04-14` |
+
+Both LLMs are the defaults of tau2-bench.
+
+## Read a conversation in the terminal
+
+After running the notebook once, the conversations are in `data/`:
+
+```bash
+RESULTS=data/gpt-4.1-2025-04-14_airline_default_gpt-4.1-2025-04-14_4trials.json
+
+python3 -m error_analysis.conversations $RESULTS             # list the conversations
+python3 -m error_analysis.conversations $RESULTS 3           # print conversation 3
+python3 -m error_analysis.conversations $RESULTS 3 --rules   # print the agent's rules first
+```
+
+## Create new conversations
+
+Only this part needs tau2-bench itself. You need [uv](https://docs.astral.sh/uv/) and about 1 GB of disk. Install it **next to** this repository, not inside it:
+
+```bash
+git clone https://github.com/sierra-research/tau2-bench
+cd tau2-bench
+git checkout 9daa383b5fe51615248e320759c86a9e100ba5fa
+uv sync
+```
+
+Creating conversations calls the LLMs, so it needs an API key and costs money. Copy `.env.example` to `.env` and write your key in it. Never commit this file.
+
+```bash
+uv run tau2 run --domain airline \
+  --agent-llm gpt-4.1-2025-04-14 --user-llm gpt-4.1-2025-04-14 \
+  --num-trials 1 --num-tasks 3 --save-to first-run
+```
+
+The conversations are saved in `data/simulations/first-run/results.json`. Read them with `conversations.py`, as above.
+
+## Test
+
+```bash
+python3 -m unittest
+```

@@ -10,3 +10,5 @@ build/
 .DS_Store
 node_modules/
 .claude/
+.ipynb_checkpoints/
+experiments/*/data/
