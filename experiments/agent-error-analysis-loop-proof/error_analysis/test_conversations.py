@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from conversations import load, steps
+from error_analysis.conversations import load, steps
 
 CONVERSATION = {
     "task_id": "1",

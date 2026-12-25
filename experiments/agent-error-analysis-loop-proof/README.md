@@ -2,7 +2,7 @@
 
 A small experiment that checks whether the method in the [design paper](../../docs/trace-wolf-design-paper.md) works. The plan is in [epic #13](https://github.com/GhassenAskri/TraceWolf/issues/13).
 
-**To read the experiment, open [agent_error_analysis_loop_proof.ipynb](agent_error_analysis_loop_proof.ipynb).** GitHub shows it with its results. The Python files do the work, and the notebook calls them.
+**To read the experiment, open [agent_error_analysis_loop_proof.ipynb](agent_error_analysis_loop_proof.ipynb).** GitHub shows it with its results. The Python files in `error_analysis/` do the work, and the notebook calls them.
 
 ## Run the notebook
 
@@ -34,9 +34,9 @@ After running the notebook once, the conversations are in `data/`:
 ```bash
 RESULTS=data/gpt-4.1-2025-04-14_airline_default_gpt-4.1-2025-04-14_4trials.json
 
-python3 conversations.py $RESULTS             # list the conversations
-python3 conversations.py $RESULTS 3           # print conversation 3
-python3 conversations.py $RESULTS 3 --rules   # print the agent's rules first
+python3 -m error_analysis.conversations $RESULTS             # list the conversations
+python3 -m error_analysis.conversations $RESULTS 3           # print conversation 3
+python3 -m error_analysis.conversations $RESULTS 3 --rules   # print the agent's rules first
 ```
 
 ## Create new conversations

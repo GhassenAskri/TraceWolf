@@ -1,8 +1,8 @@
 """Read the conversations saved by tau2-bench, and print them.
 
-    python conversations.py RESULTS.json              list the conversations
-    python conversations.py RESULTS.json 12           print conversation 12 of the list
-    python conversations.py RESULTS.json 12 --rules   print the agent's rules first
+    python -m error_analysis.conversations RESULTS.json              list the conversations
+    python -m error_analysis.conversations RESULTS.json 12           print conversation 12 of the list
+    python -m error_analysis.conversations RESULTS.json 12 --rules   print the agent's rules first
 """
 
 import argparse
@@ -12,7 +12,7 @@ from pathlib import Path
 
 TAU2_COMMIT = "9daa383b5fe51615248e320759c86a9e100ba5fa"
 RESULTS_URL = f"https://raw.githubusercontent.com/sierra-research/tau2-bench/{TAU2_COMMIT}/data/tau2/results/final"
-DATA = Path(__file__).parent / "data"
+DATA = Path(__file__).parent.parent / "data"
 
 # The airline conversations that come with tau2-bench: 200 for each of the 4 agents.
 SAVED = {
