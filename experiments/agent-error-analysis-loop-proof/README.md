@@ -39,6 +39,18 @@ python3 -m error_analysis.conversations $RESULTS 3           # print conversatio
 python3 -m error_analysis.conversations $RESULTS 3 --rules   # print the agent's rules first
 ```
 
+## Write notes with the judge (open coding)
+
+The judge is an LLM that reads a conversation with the agent's rules, and writes a note on each agent step that is not correct. It never sees the score of the conversation. It uses `gpt-6.2-sol` from OpenAI, so it needs an API key and costs money.
+
+```bash
+cp .env.example .env                                # then write your key in .env
+python3 -m error_analysis.open_coding --limit 1     # try it on one conversation
+python3 -m error_analysis.open_coding               # judge the 20 conversations of the first check
+```
+
+The notes are saved in `results/open_coding.jsonl`. If a conversation fails, run the same command again: only that one is retried.
+
 ## Create new conversations
 
 Only this part needs tau2-bench itself. You need [uv](https://docs.astral.sh/uv/) and about 1 GB of disk. Install it **next to** this repository, not inside it:
