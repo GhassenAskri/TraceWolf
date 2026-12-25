@@ -3,7 +3,7 @@
 TraceWolf finds the mistakes your tool-using AI agent makes in production, has a human confirm them, and proves your fix on the exact moments the agent failed.
 
 <p align="center">
-  <img width="100%" alt="Architecture et boucle d’amélioration TraceWolf" src="docs/tracewolf-architecture.png" />
+  <img width="100%" alt="Architecture et boucle d’amélioration TraceWolf" src="docs/images/tracewolf-architecture.png" />
 </p>
 
 ## The problem
