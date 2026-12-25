@@ -1,8 +1,8 @@
-# Prove the loop
+# Agent Error Analysis Loop Proof
 
 A small experiment that checks whether the method in the [design paper](../../docs/trace-wolf-design-paper.md) works. The plan is in [epic #13](https://github.com/GhassenAskri/TraceWolf/issues/13).
 
-**To read the experiment, open [prove_the_loop.ipynb](prove_the_loop.ipynb).** GitHub shows it with its results. The Python files do the work, and the notebook calls them.
+**To read the experiment, open [agent_error_analysis_loop_proof.ipynb](agent_error_analysis_loop_proof.ipynb).** GitHub shows it with its results. The Python files do the work, and the notebook calls them.
 
 ## Run the notebook
 
@@ -12,7 +12,7 @@ You need Python 3.12 or 3.13. No API key is needed: the notebook downloads the s
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-jupyter notebook prove_the_loop.ipynb
+jupyter notebook agent_error_analysis_loop_proof.ipynb
 ```
 
 ## The test agent
