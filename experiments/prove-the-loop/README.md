@@ -2,6 +2,19 @@
 
 A small experiment that checks whether the method in the [design paper](../../docs/trace-wolf-design-paper.md) works. The plan is in [epic #13](https://github.com/GhassenAskri/TraceWolf/issues/13).
 
+**To read the experiment, open [prove_the_loop.ipynb](prove_the_loop.ipynb).** GitHub shows it with its results. The Python files do the work, and the notebook calls them.
+
+## Run the notebook
+
+You need Python 3.12 or 3.13. No API key is needed: the notebook downloads the saved conversations the first time (about 37 MB).
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+jupyter notebook prove_the_loop.ipynb
+```
+
 ## The test agent
 
 We use the airline agent of [tau2-bench](https://github.com/sierra-research/tau2-bench) (MIT license). It has rules, tools and a fake database, and another LLM plays the customer. Nothing real is booked.
@@ -14,9 +27,21 @@ We use the airline agent of [tau2-bench](https://github.com/sierra-research/tau2
 
 Both LLMs are the defaults of tau2-bench.
 
-## Install
+## Read a conversation in the terminal
 
-You need Python 3.12 or 3.13 and [uv](https://docs.astral.sh/uv/). Install tau2-bench **next to** this repository, not inside it. It takes about 1 GB.
+After running the notebook once, the conversations are in `data/`:
+
+```bash
+RESULTS=data/gpt-4.1-2025-04-14_airline_default_gpt-4.1-2025-04-14_4trials.json
+
+python3 conversations.py $RESULTS             # list the conversations
+python3 conversations.py $RESULTS 3           # print conversation 3
+python3 conversations.py $RESULTS 3 --rules   # print the agent's rules first
+```
+
+## Create new conversations
+
+Only this part needs tau2-bench itself. You need [uv](https://docs.astral.sh/uv/) and about 1 GB of disk. Install it **next to** this repository, not inside it:
 
 ```bash
 git clone https://github.com/sierra-research/tau2-bench
@@ -25,23 +50,7 @@ git checkout 9daa383b5fe51615248e320759c86a9e100ba5fa
 uv sync
 ```
 
-## Read a conversation
-
-tau2-bench comes with 800 saved airline conversations, so you can start without an API key. From this folder:
-
-```bash
-RESULTS=../../../tau2-bench/data/tau2/results/final/gpt-4.1-2025-04-14_airline_default_gpt-4.1-2025-04-14_4trials.json
-
-python3 conversations.py $RESULTS             # list the conversations
-python3 conversations.py $RESULTS 3           # print conversation 3
-python3 conversations.py $RESULTS 3 --rules   # print the agent's rules first
-```
-
-Each line is a numbered step: `user`, `assistant`, `tool call` or `tool result`.
-
-## Create new conversations
-
-This calls the LLMs, so it needs an API key and costs money. In the tau2-bench folder, copy `.env.example` to `.env` and write your key in it. Never commit this file.
+Creating conversations calls the LLMs, so it needs an API key and costs money. Copy `.env.example` to `.env` and write your key in it. Never commit this file.
 
 ```bash
 uv run tau2 run --domain airline \

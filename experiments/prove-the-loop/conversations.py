@@ -7,7 +7,31 @@
 
 import argparse
 import json
+import urllib.request
 from pathlib import Path
+
+TAU2_COMMIT = "9daa383b5fe51615248e320759c86a9e100ba5fa"
+RESULTS_URL = f"https://raw.githubusercontent.com/sierra-research/tau2-bench/{TAU2_COMMIT}/data/tau2/results/final"
+DATA = Path(__file__).parent / "data"
+
+# The airline conversations that come with tau2-bench: 200 for each of the 4 agents.
+SAVED = {
+    "claude-3-7-sonnet": "claude-3-7-sonnet-20250219_airline_default_gpt-4.1-2025-04-14_4trials.json",
+    "gpt-4.1": "gpt-4.1-2025-04-14_airline_default_gpt-4.1-2025-04-14_4trials.json",
+    "gpt-4.1-mini": "gpt-4.1-mini-2025-04-14_airline_base_gpt-4.1-2025-04-14_4trials.json",
+    "o4-mini": "o4-mini-2025-04-16_airline_default_gpt-4.1-2025-04-14_4trials.json",
+}
+
+
+def download(agent):
+    """Download the saved conversations of an agent, once, and return the path of the file."""
+    path = DATA / SAVED[agent]
+    if not path.exists():
+        DATA.mkdir(exist_ok=True)
+        partial = path.with_suffix(".partial")
+        urllib.request.urlretrieve(f"{RESULTS_URL}/{SAVED[agent]}", partial)
+        partial.replace(path)
+    return path
 
 
 def load(path):
