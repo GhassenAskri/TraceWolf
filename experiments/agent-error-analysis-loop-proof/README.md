@@ -51,6 +51,21 @@ python3 -m error_analysis.open_coding               # judge the 20 conversations
 
 The notes are saved in `results/open_coding.jsonl`. If a conversation fails, run the same command again: only that one is retried.
 
+## Group the notes into issues (axial coding)
+
+```bash
+python3 -m error_analysis.axial_coding
+```
+
+It needs the notes of the step above, and the same API key. It works in 4 steps:
+
+1. An LLM summarizes what the agent should have done in each note.
+2. An embedding model turns each summary into a vector, so similar summaries are close.
+3. HDBSCAN groups the close vectors, with at least 5 notes per group. A note that is like no other is left alone.
+4. An LLM gives each group a name. Each group is one issue.
+
+The issues are saved in `results/issues.json`, the most frequent first. In each issue, the most typical notes come first.
+
 ## Create new conversations
 
 Only this part needs tau2-bench itself. You need [uv](https://docs.astral.sh/uv/) and about 1 GB of disk. Install it **next to** this repository, not inside it:
