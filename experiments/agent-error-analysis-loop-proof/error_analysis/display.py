@@ -1,7 +1,5 @@
 """Show conversations and results in the notebook."""
 
-import json
-
 from error_analysis.conversations import steps
 
 
@@ -21,24 +19,10 @@ def section(rules, title):
     return rules.split(f"## {title}\n", 1)[1].split("\n## ", 1)[0].strip()
 
 
-def show(conversation, last=None):
-    """Print a conversation step by step. Tool results are shortened, because they are long."""
-    for step in steps(conversation)[:last]:
+def show(conversation, first=0, last=None):
+    """Print the steps of a conversation, from `first` to `last`. Tool results are shortened, because they are long."""
+    for step in steps(conversation)[first:None if last is None else last + 1]:
         text = step["text"]
         if step["kind"] == "tool result" and len(text) > 100:
             text = text[:100] + "..."
         print(f"Step {step['step']} [{step['kind']}]\n{text}\n")
-
-
-def booking_table(conversation, step):
-    """Return a Markdown table with the main facts of the booking found at this step."""
-    booking = json.loads(steps(conversation)[step]["text"])
-    return "\n".join(
-        [
-            "| Booking | |",
-            "|---|---|",
-            f"| Created on | {booking['created_at'][:10]} |",
-            f"| Class | {booking['cabin'].replace('_', ' ')} |",
-            f"| Travel insurance | {booking['insurance']} |",
-        ]
-    )
